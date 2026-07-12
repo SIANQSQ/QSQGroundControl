@@ -29,6 +29,7 @@ endif()
 # ----------------------------------------------------------------------------
 # CMake Policy Configuration
 # ----------------------------------------------------------------------------
+set(CMAKE_RC_USE_RESPONSE_FILE_FOR_OBJECTS ON)
 set(CMAKE_REQUIRED_QUIET ON)
 set(CMAKE_POLICY_VERSION_MINIMUM ${CMAKE_MINIMUM_REQUIRED_VERSION})
 

@@ -53,7 +53,7 @@ bool QGCCacheWorker::enqueueTask(QGCMapTask *task)
     if (isRunning()) {
         _waitc.wakeAll();
     } else {
-        start(QThread::NormalPriority);
+        start(QThread::LowPriority);
     }
 
     return true;
