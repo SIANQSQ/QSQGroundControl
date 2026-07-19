@@ -3,6 +3,7 @@ import QtQuick.Controls
 import QtQuick.Dialogs
 import QtQuick.Layouts
 import QtQuick.Window
+import QtMultimedia
 
 import QGroundControl
 import QGroundControl.Controls
@@ -16,10 +17,24 @@ import QGroundControl.Toolbar
 /// All properties defined here are visible to all QML pages.
 ApplicationWindow {
     id:         mainWindow
-    title: "QSQ GroundControl    大连理工大学航模协会特制版"
+    title: "QSQ GroundControl V1.3"
     visible:    true
     // The special casing for android prevents white bars from showing up on the edges of the screen with newer android versions
     flags:      Qt.Window | (ScreenTools.isAndroid ? Qt.ExpandedClientAreaHint | Qt.NoTitleBarBackgroundHint : 0)
+
+    property bool _startupSoundPlayed: false
+
+    SoundEffect {
+        id:     startupSound
+        source: "qrc:/res/audio/startup.wav"
+        volume: 1.0
+        onStatusChanged: {
+            if (status === SoundEffect.Ready && !_startupSoundPlayed) {
+                _startupSoundPlayed = true
+                play()
+            }
+        }
+    }
 
     Component.onCompleted: {
         // Start the sequence of first run prompt(s)

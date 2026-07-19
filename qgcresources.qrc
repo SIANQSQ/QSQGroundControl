@@ -20,5 +20,9 @@
         <file alias="TrashDelete.svg">resources/TrashDelete.svg</file>
         <file alias="XDelete.svg">resources/XDelete.svg</file>
         <file alias="qgroundcontrol.ico">resources/icons/qgroundcontrol.ico</file>
+        <file alias="PowerButton.svg">resources/PowerButton.svg</file>
+        <file alias="audio/rtk_locked.wav">resources/audio/rtk_locked.wav</file>
+        <file alias="audio/ready_to_fly.wav">resources/audio/ready_to_fly.wav</file>
+        <file alias="audio/startup.wav">resources/audio/startup.wav</file>
     </qresource>
 </RCC>

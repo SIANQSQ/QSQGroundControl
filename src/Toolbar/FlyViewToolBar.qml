@@ -127,7 +127,7 @@ Item {
 
             Item {
                 id:     rightPanel
-                width:  flyViewIndicators.width
+                width:  rebootButton.width + flyViewIndicators.width
                 height: parent.height
 
                 Rectangle {
@@ -135,9 +135,26 @@ Item {
                     color:          qgcPal.windowTransparent
                 }
 
+                QGCToolBarButton {
+                    id:                 rebootButton
+                    anchors.verticalCenter: parent.verticalCenter
+                    height:             parent.height
+                    icon.source:        "/res/PowerButton.svg"
+                    icon.color:         qgcPal.text
+                    visible:            _activeVehicle !== null
+                    onClicked: {
+                        mainWindow._showMessageDialogWorker(mainWindow,
+                            qsTr("Reboot Vehicle"),
+                            qsTr("Select Ok to reboot vehicle."),
+                            Dialog.Ok | Dialog.Cancel,
+                            function() { _activeVehicle.rebootVehicle() })
+                    }
+                }
+
                 FlyViewToolBarIndicators {
                     id:     flyViewIndicators
-                    height: parent.height
+                    anchors.left:       rebootButton.right
+                    height:             parent.height
                 }
             }
         }

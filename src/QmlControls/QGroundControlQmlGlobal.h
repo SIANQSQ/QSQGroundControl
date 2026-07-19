@@ -148,6 +148,9 @@ public:
     // Test audio output
     Q_INVOKABLE void testAudioOutput();
 
+    /// Speak text via TTS (text-to-speech), e.g. "RTK Fixed"
+    Q_INVOKABLE void say(const QString& text);
+
     /// Copy text to the system clipboard
     Q_INVOKABLE static void copyToClipboard(const QString& text);
 

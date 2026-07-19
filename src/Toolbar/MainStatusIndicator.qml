@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import QtMultimedia
 
 import QGroundControl
 import QGroundControl.Controls
@@ -25,6 +26,14 @@ RowLayout {
 
     QGCPalette { id: qgcPal }
 
+    property bool _readyAnnounced: false ///< prevent repeated ready-to-fly announcements
+
+    SoundEffect {
+        id:     readyToFlySound
+        source: "qrc:/res/audio/ready_to_fly.wav"
+        volume: 1.0
+    }
+
     QGCLabel {
         id:                 mainStatusLabel
         Layout.fillHeight:  true
@@ -41,6 +50,16 @@ RowLayout {
         property string _armedText:         qsTr("Armed")
         property string _flyingText:        qsTr("Flying")
         property string _landingText:       qsTr("Landing")
+
+        // Play ready-to-fly audio when status becomes "Ready" after being not-ready
+        onTextChanged: {
+            if (text === _readyToFlyText && !_readyAnnounced && readyToFlySound.status === SoundEffect.Ready) {
+                _readyAnnounced = true
+                readyToFlySound.play()
+            } else if (text !== _readyToFlyText && _readyAnnounced) {
+                _readyAnnounced = false
+            }
+        }
 
         function mainStatusText() {
             var statusText

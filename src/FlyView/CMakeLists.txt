@@ -10,6 +10,7 @@ qt_add_qml_module(FlyViewModule
     VERSION 1.0
     RESOURCE_PREFIX /qml
     QML_FILES
+        BatteryStatusPanel.qml
         CustomGuidedActionsController.qml
         DefaultChecklist.qml
         FixedWingChecklist.qml
@@ -64,6 +65,7 @@ qt_add_qml_module(FlyViewModule
         ProximityRadarValues.qml
         ProximityRadarVideoView.qml
         RoverChecklist.qml
+        RTKStatusPanel.qml
         SubChecklist.qml
         TelemetryValuesBar.qml
         TerrainProgress.qml
