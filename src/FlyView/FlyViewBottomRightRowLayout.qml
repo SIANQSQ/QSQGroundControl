@@ -13,10 +13,6 @@ RowLayout {
         specificVehicleForCard: null // Tracks active vehicle
     }
 
-    BatteryStatusPanel {
-        Layout.alignment:       Qt.AlignBottom
-    }
-
     RTKStatusPanel {
         Layout.alignment:       Qt.AlignBottom
     }

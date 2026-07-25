@@ -181,6 +181,21 @@ Item {
         }
     }
 
+    BatteryStatusPanel {
+        anchors.left:       parent.left
+        anchors.bottom:     parent.bottom
+        anchors.margins:    _toolsMargin
+        z:                  QGroundControl.zOrderWidgets
+    }
+
+    NTRIPQuickPanel {
+        anchors.top:        parent.top
+        anchors.right:      parent.right
+        anchors.margins:    _toolsMargin
+        anchors.topMargin:  toolbar.height + _toolsMargin
+        z:                  QGroundControl.zOrderWidgets
+    }
+
     FlyViewToolBar {
         id:                 toolbar
         guidedValueSlider:  _guidedValueSlider

@@ -66,6 +66,7 @@ qt_add_qml_module(FlyViewModule
         ProximityRadarVideoView.qml
         RoverChecklist.qml
         RTKStatusPanel.qml
+        NTRIPQuickPanel.qml
         SubChecklist.qml
         TelemetryValuesBar.qml
         TerrainProgress.qml
