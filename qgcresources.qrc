@@ -14,6 +14,7 @@
         <file alias="QGCLogoWhite.svg">resources/QGCLogoWhite.svg</file>
         <file alias="QGCLogoArrow.svg">resources/QGCLogoArrow.svg</file>
         <file alias="rtl.svg">resources/rtl.svg</file>
+        <file alias="helicoptericon.svg">resources/helicoptericon.svg</file>
         <file alias="SplashScreen">resources/SplashScreen.png</file>
         <file alias="takeoff.svg">resources/takeoff.svg</file>
         <file alias="TrashCan.svg">resources/TrashCan.svg</file>

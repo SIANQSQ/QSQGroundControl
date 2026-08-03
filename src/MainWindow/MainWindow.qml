@@ -17,7 +17,7 @@ import QGroundControl.Toolbar
 /// All properties defined here are visible to all QML pages.
 ApplicationWindow {
     id:         mainWindow
-    title: "QSQ GroundControl V1.5"
+    title: "QSQ GroundControl V2.0"
     visible:    true
     // The special casing for android prevents white bars from showing up on the edges of the screen with newer android versions
     flags:      Qt.Window | (ScreenTools.isAndroid ? Qt.ExpandedClientAreaHint | Qt.NoTitleBarBackgroundHint : 0)
@@ -159,6 +159,10 @@ ApplicationWindow {
         toolDrawer.toolSource   = toolSource
         toolDrawer.toolIcon     = toolIcon
         toolDrawer.visible      = true
+    }
+
+    function showDroneControl() {
+        showTool(qsTr("Drone Control"), "qrc:/qml/DroneControl/DroneControlPage.qml", "/res/helicoptericon.svg")
     }
 
     function showAnalyzeTool() {

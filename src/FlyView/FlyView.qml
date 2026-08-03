@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Controls
-import QtQuick.Dialogs
 import QtQuick.Layouts
 
 import QtLocation
@@ -21,7 +20,6 @@ Item {
     readonly property bool _is3DMode:       QGCViewer3DManager.displayMode === QGCViewer3DManager.View3D
     readonly property bool _keepSceneAlive: QGroundControl.settingsManager.viewer3DSettings.keepSceneAlive.rawValue
 
-    // These should only be used by MainRootWindow
     property var planController:    _planController
     property var guidedController:  _guidedController
 
@@ -56,7 +54,7 @@ Item {
     }
 
     function dropMainStatusIndicatorTool() {
-        toolbar.dropMainStatusIndicatorTool();
+        toolbar.dropMainStatusIndicatorTool()
     }
 
     QGCToolInsets {
@@ -84,121 +82,127 @@ Item {
             visible:                !_is3DMode
         }
 
-        FlyViewVideo {
-            id:         videoControl
-            pipView:    _pipView
-        }
+        FlyViewVideo { id: videoControl; pipView: _pipView }
 
         PipView {
-            id:                     _pipView
-            anchors.left:           parent.left
-            anchors.bottom:         parent.bottom
-            anchors.margins:        _toolsMargin
+            id: _pipView; anchors.left: parent.left; anchors.bottom: parent.bottom
+            anchors.margins: _toolsMargin
             item1IsFullSettingsKey: "MainFlyWindowIsMap"
-            item1:                  mapControl
-            item2:                  QGroundControl.videoManager.hasVideo ? videoControl : null
-            show:                   QGroundControl.videoManager.hasVideo && !QGroundControl.videoManager.fullScreen &&
-                                        (videoControl.pipState.state === videoControl.pipState.pipState || mapControl.pipState.state === mapControl.pipState.pipState)
-            z:                      QGroundControl.zOrderWidgets
-
+            item1: mapControl; item2: QGroundControl.videoManager.hasVideo ? videoControl : null
+            show: QGroundControl.videoManager.hasVideo && !QGroundControl.videoManager.fullScreen &&
+                  (videoControl.pipState.state === videoControl.pipState.pipState || mapControl.pipState.state === mapControl.pipState.pipState)
+            z: QGroundControl.zOrderWidgets
             property real leftEdgeBottomInset: visible ? width + anchors.margins : 0
             property real bottomEdgeLeftInset: visible ? height + anchors.margins : 0
         }
 
         FlyViewWidgetLayer {
-            id:                     widgetLayer
-            anchors.top:            parent.top
-            anchors.bottom:         parent.bottom
-            anchors.left:           parent.left
-            anchors.right:          guidedValueSlider.visible ? guidedValueSlider.left : parent.right
-            anchors.margins:        _widgetMargin
-            anchors.topMargin:      toolbar.height + _widgetMargin
-            z:                      _fullItemZorder + 2
-            parentToolInsets:       _toolInsets
-            mapControl:             _mapControl
-            visible:                !QGroundControl.videoManager.fullScreen
+            id: widgetLayer; anchors.top: parent.top; anchors.bottom: parent.bottom
+            anchors.left: parent.left
+            anchors.right: guidedValueSlider.visible ? guidedValueSlider.left : parent.right
+            anchors.margins: _widgetMargin; anchors.topMargin: toolbar.height + _widgetMargin
+            z: _fullItemZorder + 2; parentToolInsets: _toolInsets; mapControl: _mapControl
+            visible: !QGroundControl.videoManager.fullScreen
         }
 
         FlyViewCustomLayer {
-            id:                 customOverlay
-            anchors.fill:       widgetLayer
-            z:                  _fullItemZorder + 2
-            parentToolInsets:   widgetLayer.totalToolInsets
-            mapControl:         _mapControl
-            visible:            !QGroundControl.videoManager.fullScreen
+            id: customOverlay; anchors.fill: widgetLayer; z: _fullItemZorder + 2
+            parentToolInsets: widgetLayer.totalToolInsets; mapControl: _mapControl
+            visible: !QGroundControl.videoManager.fullScreen
         }
 
-        // Development tool for visualizing the insets for a paticular layer, show if needed
         FlyViewInsetViewer {
-            id:                     widgetLayerInsetViewer
-            anchors.top:            parent.top
-            anchors.bottom:         parent.bottom
-            anchors.left:           parent.left
-            anchors.right:          guidedValueSlider.visible ? guidedValueSlider.left : parent.right
-            z:                      widgetLayer.z + 1
-            insetsToView:           widgetLayer.totalToolInsets
-            visible:                false
+            id: widgetLayerInsetViewer; anchors.top: parent.top; anchors.bottom: parent.bottom
+            anchors.left: parent.left
+            anchors.right: guidedValueSlider.visible ? guidedValueSlider.left : parent.right
+            z: widgetLayer.z + 1; insetsToView: widgetLayer.totalToolInsets; visible: false
         }
 
         GuidedActionsController {
-            id:                 guidedActionsController
-            missionController:  _missionController
-            guidedValueSlider:     _guidedValueSlider
+            id: guidedActionsController; missionController: _missionController
+            guidedValueSlider: _guidedValueSlider
         }
 
-        //-- Guided value slider (e.g. altitude)
         GuidedValueSlider {
-            id:                 guidedValueSlider
-            anchors.right:      parent.right
-            anchors.top:        parent.top
-            anchors.bottom:     parent.bottom
-            anchors.topMargin:  toolbar.height
-            z:                  QGroundControl.zOrderTopMost
-            visible:            false
+            id: guidedValueSlider; anchors.right: parent.right; anchors.top: parent.top
+            anchors.bottom: parent.bottom; anchors.topMargin: toolbar.height
+            z: QGroundControl.zOrderTopMost; visible: false
         }
 
-        Loader {
-            id:           viewer3DLoader
-            z:            1
-            anchors.fill: parent
-            visible:      _is3DMode
-        }
+        Loader { id: viewer3DLoader; z: 1; anchors.fill: parent; visible: _is3DMode }
 
         Connections {
             target: QGCViewer3DManager
             function onDisplayModeChanged() {
                 if (QGCViewer3DManager.displayMode === QGCViewer3DManager.View3D) {
                     if (!viewer3DLoader.item) {
-                        viewer3DLoader.setSource(
-                            "qrc:/qml/QGroundControl/Viewer3D/Models3D/Viewer3DModel.qml",
-                            { missionController: Qt.binding(() => _missionController) }
-                        )
+                        viewer3DLoader.setSource("qrc:/qml/QGroundControl/Viewer3D/Models3D/Viewer3DModel.qml",
+                            { missionController: Qt.binding(() => _missionController) })
                     }
-                } else if (!_keepSceneAlive) {
-                    viewer3DLoader.source = ""
-                }
+                } else if (!_keepSceneAlive) { viewer3DLoader.source = "" }
             }
         }
     }
 
     BatteryStatusPanel {
-        anchors.left:       parent.left
-        anchors.bottom:     parent.bottom
-        anchors.margins:    _toolsMargin
-        z:                  QGroundControl.zOrderWidgets
+        anchors.left: parent.left; anchors.bottom: parent.bottom
+        anchors.margins: _toolsMargin; z: QGroundControl.zOrderWidgets
     }
 
     NTRIPQuickPanel {
-        anchors.top:        parent.top
-        anchors.right:      parent.right
-        anchors.margins:    _toolsMargin
-        anchors.topMargin:  toolbar.height + _toolsMargin
-        z:                  QGroundControl.zOrderWidgets
+        anchors.top: parent.top; anchors.right: parent.right
+        anchors.margins: _toolsMargin; anchors.topMargin: toolbar.height + _toolsMargin
+        z: QGroundControl.zOrderWidgets
     }
 
     FlyViewToolBar {
-        id:                 toolbar
-        guidedValueSlider:  _guidedValueSlider
-        visible:            !QGroundControl.videoManager.fullScreen
+        id: toolbar; guidedValueSlider: _guidedValueSlider
+        visible: !QGroundControl.videoManager.fullScreen
+    }
+
+    // ══════════════════════════════════════════════════════════
+    // Drone Control toggle button
+    // ══════════════════════════════════════════════════════════
+    QGCButton {
+        anchors.left: parent.left; anchors.top: parent.top
+        anchors.margins: _toolsMargin; anchors.topMargin: toolbar.height + _toolsMargin
+        z: QGroundControl.zOrderWidgets + 1
+        text: _showDroneControlPanel ? qsTr("关闭QSQ DroneControl") : qsTr("QSQ DroneControl")
+        visible: !QGroundControl.videoManager.fullScreen
+        onClicked: {
+            _showDroneControlPanel = !_showDroneControlPanel
+            if (_showDroneControlPanel) {
+                droneControlLoader.active = true
+            }
+        }
+    }
+
+    property bool _showDroneControlPanel: false
+
+    // ══════════════════════════════════════════════════════════
+    // Drone Control Panel — left sidebar overlay
+    // ══════════════════════════════════════════════════════════
+    Loader {
+        id: droneControlLoader
+        anchors.left:           parent.left
+        anchors.top:            parent.top
+        anchors.bottom:         parent.bottom
+        anchors.leftMargin:     _toolsMargin
+        anchors.topMargin:      toolbar.height + _toolsMargin
+        anchors.bottomMargin:   _toolsMargin + 200
+        width:                  Math.min(parent.width * 0.48, ScreenTools.defaultFontPixelWidth * 98)
+        z:                      QGroundControl.zOrderTopMost - 1
+        active:                 true
+        source:                 "qrc:/qml/DroneControlPage.qml"
+
+        onLoaded: {
+            if (item) {
+                item.showCloseButton = true
+                item.closeRequested.connect(function() {
+                    _root._showDroneControlPanel = false
+                    droneControlLoader.active = false
+                })
+            }
+        }
     }
 }
