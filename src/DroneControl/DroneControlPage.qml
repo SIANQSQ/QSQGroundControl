@@ -491,34 +491,54 @@ Rectangle {
                 Item { Layout.fillWidth: true }
             }
 
-            // Position / Velocity grid
-            GridLayout {
+            // Keep both telemetry groups in a compact horizontal row so the bottom panel stays in bounds.
+            RowLayout {
+                id: positionVelocityRow
+
                 Layout.fillWidth: true
-                columns: 4
-                columnSpacing: ScreenTools.defaultFontPixelWidth * 0.3
+                spacing: ScreenTools.defaultFontPixelWidth
 
-                QGCLabel { text: qsTr("位置"); font.bold: true; Layout.columnSpan: 2 }
-                QGCLabel { text: qsTr("速度"); font.bold: true; Layout.columnSpan: 2 }
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: Math.max(0, (positionVelocityRow.width - positionVelocityRow.spacing) / 2)
+                    spacing: 2
 
-                QGCLabel { text: "X (m) " }
-                QGCLabel { text: DroneControllerBackend.telemPosX }
-                QGCLabel { text: "VX " }
-                QGCLabel { text: DroneControllerBackend.telemVelX }
+                    QGCLabel {
+                        font.bold: true
+                        text: qsTr("Position")
+                    }
 
-                QGCLabel { text: "Y (m) " }
-                QGCLabel { text: DroneControllerBackend.telemPosY }
-                QGCLabel { text: "VY " }
-                QGCLabel { text: DroneControllerBackend.telemVelY }
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 2
 
-                QGCLabel { text: "Z (m) " }
-                QGCLabel { text: DroneControllerBackend.telemPosZ }
-                QGCLabel { text: "VZ " }
-                QGCLabel { text: DroneControllerBackend.telemVelZ }
+                        QGCLabel { Layout.fillWidth: true; elide: Text.ElideRight; text: "X " + DroneControllerBackend.telemPosX }
+                        QGCLabel { Layout.fillWidth: true; elide: Text.ElideRight; text: "Y " + DroneControllerBackend.telemPosY }
+                        QGCLabel { Layout.fillWidth: true; elide: Text.ElideRight; text: "Z " + DroneControllerBackend.telemPosZ }
+                        QGCLabel { Layout.fillWidth: true; elide: Text.ElideRight; text: "Yaw " + DroneControllerBackend.telemYaw }
+                    }
+                }
 
-                QGCLabel { text: "Yaw " }
-                QGCLabel { text: DroneControllerBackend.telemYaw }
-                QGCLabel { text: "TS " }
-                QGCLabel { text: DroneControllerBackend.telemTs }
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: Math.max(0, (positionVelocityRow.width - positionVelocityRow.spacing) / 2)
+                    spacing: 2
+
+                    QGCLabel {
+                        font.bold: true
+                        text: qsTr("Velocity")
+                    }
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 2
+
+                        QGCLabel { Layout.fillWidth: true; elide: Text.ElideRight; text: "VX " + DroneControllerBackend.telemVelX }
+                        QGCLabel { Layout.fillWidth: true; elide: Text.ElideRight; text: "VY " + DroneControllerBackend.telemVelY }
+                        QGCLabel { Layout.fillWidth: true; elide: Text.ElideRight; text: "VZ " + DroneControllerBackend.telemVelZ }
+                        QGCLabel { Layout.fillWidth: true; elide: Text.ElideRight; text: "TS " + DroneControllerBackend.telemTs }
+                    }
+                }
             }
         }
     }

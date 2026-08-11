@@ -192,4 +192,7 @@ Qt*-linux*.tar.*
 build
 ninja-build
 build-ninja
+build-release
+build-release-portable
+dist
 resources

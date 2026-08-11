@@ -36,6 +36,10 @@ option(QGC_UNITY_BUILD "Enable unity builds for faster compilation" OFF)
 option(QGC_BUILD_INSTALLER "Build platform installers/packages" ON)
 option(QGC_ENABLE_WERROR "Treat compiler warnings as errors for QGC source code" ON)
 
+if(WIN32)
+    option(QGC_WINDOWS_REQUIRE_ADMIN "Require administrator privileges when starting QGroundControl" OFF)
+endif()
+
 # Debug-dependent options
 # Note: CMAKE_BUILD_TYPE is empty on multi-config generators (VS, Ninja Multi-Config).
 # Multi-config generators always get _QGC_DEBUG_BUILD=TRUE because Debug is selected

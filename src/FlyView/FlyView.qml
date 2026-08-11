@@ -44,6 +44,7 @@ Item {
     property real   _rightPanelWidth:       ScreenTools.defaultFontPixelWidth * 30
     property var    _mapControl:            mapControl
     property real   _widgetMargin:          ScreenTools.defaultFontPixelWidth * 0.75
+    property real   rightOverlayInset:      0
 
     property real   _fullItemZorder:    0
     property real   _pipItemZorder:     QGroundControl.zOrderWidgets
@@ -101,6 +102,7 @@ Item {
             anchors.left: parent.left
             anchors.right: guidedValueSlider.visible ? guidedValueSlider.left : parent.right
             anchors.margins: _widgetMargin; anchors.topMargin: toolbar.height + _widgetMargin
+            anchors.rightMargin: guidedValueSlider.visible ? _widgetMargin : _widgetMargin + rightOverlayInset
             z: _fullItemZorder + 2; parentToolInsets: _toolInsets; mapControl: _mapControl
             visible: !QGroundControl.videoManager.fullScreen
         }
@@ -115,6 +117,7 @@ Item {
             id: widgetLayerInsetViewer; anchors.top: parent.top; anchors.bottom: parent.bottom
             anchors.left: parent.left
             anchors.right: guidedValueSlider.visible ? guidedValueSlider.left : parent.right
+            anchors.rightMargin: guidedValueSlider.visible ? 0 : rightOverlayInset
             z: widgetLayer.z + 1; insetsToView: widgetLayer.totalToolInsets; visible: false
         }
 
@@ -125,7 +128,7 @@ Item {
 
         GuidedValueSlider {
             id: guidedValueSlider; anchors.right: parent.right; anchors.top: parent.top
-            anchors.bottom: parent.bottom; anchors.topMargin: toolbar.height
+            anchors.bottom: parent.bottom; anchors.topMargin: toolbar.height; anchors.rightMargin: rightOverlayInset
             z: QGroundControl.zOrderTopMost; visible: false
         }
 
@@ -152,6 +155,7 @@ Item {
     NTRIPQuickPanel {
         anchors.top: parent.top; anchors.right: parent.right
         anchors.margins: _toolsMargin; anchors.topMargin: toolbar.height + _toolsMargin
+        anchors.rightMargin: _toolsMargin + rightOverlayInset
         z: QGroundControl.zOrderWidgets
     }
 
@@ -164,20 +168,18 @@ Item {
     // Drone Control toggle button
     // ══════════════════════════════════════════════════════════
     QGCButton {
+        id: droneControlToggleButton
+
         anchors.left: parent.left; anchors.top: parent.top
         anchors.margins: _toolsMargin; anchors.topMargin: toolbar.height + _toolsMargin
         z: QGroundControl.zOrderWidgets + 1
         text: _showDroneControlPanel ? qsTr("关闭QSQ DroneControl") : qsTr("QSQ DroneControl")
         visible: !QGroundControl.videoManager.fullScreen
-        onClicked: {
-            _showDroneControlPanel = !_showDroneControlPanel
-            if (_showDroneControlPanel) {
-                droneControlLoader.active = true
-            }
-        }
+        onClicked: _showDroneControlPanel = !_showDroneControlPanel
     }
 
-    property bool _showDroneControlPanel: false
+    property bool _showDroneControlPanel: true
+    readonly property real _droneControlToggleBottom: droneControlToggleButton.y + droneControlToggleButton.height
 
     // ══════════════════════════════════════════════════════════
     // Drone Control Panel — left sidebar overlay
@@ -192,7 +194,7 @@ Item {
         anchors.bottomMargin:   _toolsMargin + 200
         width:                  Math.min(parent.width * 0.48, ScreenTools.defaultFontPixelWidth * 98)
         z:                      QGroundControl.zOrderTopMost - 1
-        active:                 true
+        active:                 _showDroneControlPanel
         source:                 "qrc:/qml/DroneControlPage.qml"
 
         onLoaded: {
@@ -200,9 +202,22 @@ Item {
                 item.showCloseButton = true
                 item.closeRequested.connect(function() {
                     _root._showDroneControlPanel = false
-                    droneControlLoader.active = false
                 })
             }
         }
+    }
+
+    Loader {
+        id: takeoffChecklistLoader
+
+        anchors.left:       droneControlLoader.right
+        anchors.top:        droneControlLoader.top
+        anchors.leftMargin: _toolsMargin
+        width:              Math.min(parent.width * 0.24, ScreenTools.defaultFontPixelWidth * 34)
+        height:             item ? item.implicitHeight : 0
+        z:                  QGroundControl.zOrderTopMost - 1
+        active:             !QGroundControl.videoManager.fullScreen
+        visible:            _showDroneControlPanel && !QGroundControl.videoManager.fullScreen
+        source:             "qrc:/qml/TakeoffChecklistPanel.qml"
     }
 }

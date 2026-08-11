@@ -80,6 +80,7 @@ Item {
 
     Window {
         id:         window
+        title: qsTr("QSQGroundControl Viewer")
         visible:    false
         onClosing: {
             var item = contentItem.children[0]

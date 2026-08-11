@@ -1,0 +1,16 @@
+#include "EmbeddedTerminalSettings.h"
+
+DECLARE_SETTINGGROUP(EmbeddedTerminal, "EmbeddedTerminal") {}
+
+DECLARE_SETTINGSFACT(EmbeddedTerminalSettings, terminal1AutoConnect)
+DECLARE_SETTINGSFACT(EmbeddedTerminalSettings, terminal1Host)
+DECLARE_SETTINGSFACT(EmbeddedTerminalSettings, terminal1Port)
+DECLARE_SETTINGSFACT(EmbeddedTerminalSettings, terminal1Username)
+DECLARE_SETTINGSFACT(EmbeddedTerminalSettings, terminal1Password)
+DECLARE_SETTINGSFACT(EmbeddedTerminalSettings, terminal1QuickCommand)
+DECLARE_SETTINGSFACT(EmbeddedTerminalSettings, terminal2AutoConnect)
+DECLARE_SETTINGSFACT(EmbeddedTerminalSettings, terminal2Host)
+DECLARE_SETTINGSFACT(EmbeddedTerminalSettings, terminal2Port)
+DECLARE_SETTINGSFACT(EmbeddedTerminalSettings, terminal2Username)
+DECLARE_SETTINGSFACT(EmbeddedTerminalSettings, terminal2Password)
+DECLARE_SETTINGSFACT(EmbeddedTerminalSettings, terminal2QuickCommand)

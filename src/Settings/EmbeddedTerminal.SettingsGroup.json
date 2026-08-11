@@ -1,0 +1,82 @@
+{
+    "version": 1,
+    "fileType": "FactMetaData",
+    "QGC.MetaData.Facts": [
+        {
+            "name": "terminal1AutoConnect",
+            "shortDesc": "Connect automatically",
+            "type": "bool",
+            "default": false
+        },
+        {
+            "name": "terminal1Host",
+            "shortDesc": "Host address",
+            "type": "string",
+            "default": ""
+        },
+        {
+            "name": "terminal1Port",
+            "shortDesc": "SSH port",
+            "type": "uint16",
+            "default": 22,
+            "min": 1,
+            "max": 65535
+        },
+        {
+            "name": "terminal1Username",
+            "shortDesc": "Username",
+            "type": "string",
+            "default": ""
+        },
+        {
+            "name": "terminal1Password",
+            "shortDesc": "Password",
+            "type": "string",
+            "default": ""
+        },
+        {
+            "name": "terminal1QuickCommand",
+            "shortDesc": "Quick command",
+            "type": "string",
+            "default": ""
+        },
+        {
+            "name": "terminal2AutoConnect",
+            "shortDesc": "Connect automatically",
+            "type": "bool",
+            "default": false
+        },
+        {
+            "name": "terminal2Host",
+            "shortDesc": "Host address",
+            "type": "string",
+            "default": ""
+        },
+        {
+            "name": "terminal2Port",
+            "shortDesc": "SSH port",
+            "type": "uint16",
+            "default": 22,
+            "min": 1,
+            "max": 65535
+        },
+        {
+            "name": "terminal2Username",
+            "shortDesc": "Username",
+            "type": "string",
+            "default": ""
+        },
+        {
+            "name": "terminal2Password",
+            "shortDesc": "Password",
+            "type": "string",
+            "default": ""
+        },
+        {
+            "name": "terminal2QuickCommand",
+            "shortDesc": "Quick command",
+            "type": "string",
+            "default": ""
+        }
+    ]
+}

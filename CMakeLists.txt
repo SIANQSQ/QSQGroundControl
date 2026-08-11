@@ -299,6 +299,20 @@ qt_add_executable(${CMAKE_PROJECT_NAME}
     ${QGC_RESOURCES}
 )
 
+if(WIN32 AND QGC_WINDOWS_REQUIRE_ADMIN)
+    set(QGC_WINDOWS_REQUIRE_ADMIN_MANIFEST
+        "${CMAKE_SOURCE_DIR}/deploy/windows/qgroundcontrol.require-administrator.manifest"
+    )
+    configure_file(
+        "${CMAKE_SOURCE_DIR}/deploy/windows/qgroundcontrol.require-administrator.rc.in"
+        "${CMAKE_CURRENT_BINARY_DIR}/qgroundcontrol.require-administrator.rc"
+        @ONLY
+    )
+    target_sources(${CMAKE_PROJECT_NAME} PRIVATE
+        "${CMAKE_CURRENT_BINARY_DIR}/qgroundcontrol.require-administrator.rc"
+    )
+endif()
+
 set_target_properties(${CMAKE_PROJECT_NAME} PROPERTIES
     ADDITIONAL_CLEAN_FILES "${CMAKE_BINARY_DIR}/ccache-launcher"
 )
