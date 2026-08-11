@@ -49,6 +49,9 @@ ApplicationWindow {
             case Qt.Key_Tab:
                 input = "\t";
                 break;
+            case Qt.Key_Backtab:
+                input = "\u001b[Z";
+                break;
             case Qt.Key_Escape:
                 input = "\u001b";
                 break;
@@ -593,10 +596,6 @@ ApplicationWindow {
             Rectangle {
                 id: term1Root
 
-                property var commandHistory: []
-                property bool directInputMode: false
-                property int historyIndex: 0
-                property string pendingCommandPrefix: ""
                 property var quickCommandFact: QGroundControl.settingsManager.embeddedTerminalSettings.terminal1QuickCommand
                 property var term: EmbeddedTerminalManager.terminal1
 
@@ -706,153 +705,13 @@ ApplicationWindow {
                                 term1ScrollTimer.restart();
                             }
 
-                            function appendOutput(formattedText) {
-                                insert(length, formattedText);
-                                cursorPosition = length;
-                                term1ScrollTimer.restart();
-                            }
-
                             Component.onCompleted: resetOutput()
-                            Keys.onPressed: function (event) {
-                                mainWindow._sendTerminalKey(term1Root.term, event);
-                            }
-                            onActiveFocusChanged: {
-                                terminalCursorVisible = true;
-                                if (activeFocus && term1Root.term && term1Root.term.running)
-                                    term1Command.forceActiveFocus();
-                            }
-                            onContentHeightChanged: term1ScrollTimer.restart()
-                            onTextChanged: terminalCursorVisible = true
-
-                            property bool terminalCursorVisible: true
-
-                            Timer {
-                                id: term1CursorTimer
-
-                                interval: 500
-                                repeat: true
-                                running: term1Root.term && term1Root.term.running && term1Output.activeFocus
-
-                                onTriggered: term1Output.terminalCursorVisible = !term1Output.terminalCursorVisible
-                            }
-
-                            Rectangle {
-                                parent: term1Output.contentItem
-
-                                readonly property rect _cursorRectangle: term1Output.positionToRectangle(term1Output.length)
-
-                                color: "#d4d4d4"
-                                height: Math.max(2, _cursorRectangle.height)
-                                visible: term1Root.term && term1Root.term.running && term1Output.activeFocus && term1Output.terminalCursorVisible
-                                width: 2
-                                x: _cursorRectangle.x
-                                y: _cursorRectangle.y
-                                z: 1
-                            }
-                        }
-
-                        TextField {
-                            id: term1Command
-
-                            parent: term1Output.contentItem
-
-                            readonly property int _inputPosition: term1Root.directInputMode && term1Root.term
-                                ? Math.max(0, term1Output.length - term1Root.term.cursorOffset)
-                                : term1Output.length
-                            readonly property rect _inputRectangle: term1Output.positionToRectangle(_inputPosition)
-
-                            background: null
-                            bottomPadding: 0
-                            color: "#d4d4d4"
-                            font.family: "Consolas, 'Courier New', monospace"
-                            font.pixelSize: ScreenTools.defaultFontPixelHeight * 0.65
-                            height: Math.max(_inputRectangle.height, contentHeight)
-                            inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
-                            leftPadding: 0
-                            rightPadding: 0
-                            selectByMouse: true
-                            topPadding: 0
-                            visible: term1Root.term && term1Root.term.running
-                            width: Math.max(ScreenTools.defaultFontPixelWidth, term1Output.width - x)
-                            x: _inputRectangle.x
-                            y: _inputRectangle.y
-                            z: 2
-
                             Keys.priority: Keys.BeforeItem
                             Keys.onPressed: function (event) {
-                                if (term1Root.directInputMode) {
-                                    mainWindow._sendTerminalKey(term1Root.term, event);
-                                    text = "";
-
-                                    if ((event.key === Qt.Key_Return) || (event.key === Qt.Key_Enter)
-                                            || ((event.modifiers & Qt.ControlModifier) && (event.key === Qt.Key_C))) {
-                                        term1Root.directInputMode = false;
-                                        term1Root.pendingCommandPrefix = "";
-                                    }
-
-                                    event.accepted = true;
-                                    return;
-                                }
-
-                                if ((event.modifiers & Qt.ControlModifier) && (event.key === Qt.Key_C)) {
-                                    term1Root.term.sendInput("\u0003");
-                                    text = "";
-                                    term1Root.pendingCommandPrefix = "";
-                                    term1Root.historyIndex = term1Root.commandHistory.length;
-                                    event.accepted = true;
-                                } else if (event.key === Qt.Key_Tab) {
-                                    // The shell cannot complete input that is still only in this TextField.
-                                    term1Root.pendingCommandPrefix += text;
-                                    term1Root.term.sendInput(text + "\t");
-                                    text = "";
-                                    term1Root.directInputMode = true;
-                                    term1Root.historyIndex = term1Root.commandHistory.length;
-                                    event.accepted = true;
-                                } else if (event.key === Qt.Key_Up) {
-                                    if (term1Root.pendingCommandPrefix.length > 0) {
-                                        term1Root.term.sendInput("\u0003");
-                                        term1Root.pendingCommandPrefix = "";
-                                    }
-                                    if (term1Root.commandHistory.length > 0) {
-                                        term1Root.historyIndex = Math.max(0, term1Root.historyIndex - 1);
-                                        text = term1Root.commandHistory[term1Root.historyIndex];
-                                        cursorPosition = length;
-                                    }
-                                    event.accepted = true;
-                                } else if (event.key === Qt.Key_Down) {
-                                    if (term1Root.pendingCommandPrefix.length > 0) {
-                                        term1Root.term.sendInput("\u0003");
-                                        term1Root.pendingCommandPrefix = "";
-                                    }
-                                    term1Root.historyIndex = Math.min(term1Root.commandHistory.length, term1Root.historyIndex + 1);
-                                    text = term1Root.historyIndex < term1Root.commandHistory.length
-                                        ? term1Root.commandHistory[term1Root.historyIndex] : "";
-                                    cursorPosition = length;
-                                    event.accepted = true;
-                                }
+                                mainWindow._sendTerminalKey(term1Root.term, event);
+                                event.accepted = true;
                             }
-
-                            onAccepted: {
-                                const bufferedText = text;
-                                const command = term1Root.pendingCommandPrefix + bufferedText;
-                                if (command.trim().length === 0) {
-                                    return;
-                                }
-
-                                const history = term1Root.commandHistory;
-                                if ((history.length === 0) || (history[history.length - 1] !== command)) {
-                                    history.push(command);
-                                }
-                                term1Root.historyIndex = history.length;
-                                term1Root.term.sendInput(bufferedText + "\r");
-                                term1Root.pendingCommandPrefix = "";
-                                text = "";
-                            }
-
-                            onActiveFocusChanged: {
-                                if (activeFocus)
-                                    term1Root.historyIndex = term1Root.commandHistory.length;
-                            }
+                            onContentHeightChanged: term1ScrollTimer.restart()
                         }
                     }
                 }
@@ -871,20 +730,13 @@ ApplicationWindow {
                 }
 
                 Connections {
-                    function onOutputAppended(formattedText) {
-                        term1Output.appendOutput(formattedText);
-                    }
-
                     function onOutputReset() {
                         term1Output.resetOutput();
                     }
 
                     function onRunningChanged() {
                         if (term1Root.term && term1Root.term.running) {
-                            term1Command.forceActiveFocus();
-                        } else {
-                            term1Root.directInputMode = false;
-                            term1Root.pendingCommandPrefix = "";
+                            term1Output.forceActiveFocus();
                         }
                     }
 
@@ -896,10 +748,6 @@ ApplicationWindow {
             Rectangle {
                 id: term2Root
 
-                property var commandHistory: []
-                property bool directInputMode: false
-                property int historyIndex: 0
-                property string pendingCommandPrefix: ""
                 property var quickCommandFact: QGroundControl.settingsManager.embeddedTerminalSettings.terminal2QuickCommand
                 property var term: EmbeddedTerminalManager.terminal2
 
@@ -1007,153 +855,13 @@ ApplicationWindow {
                                 term2ScrollTimer.restart();
                             }
 
-                            function appendOutput(formattedText) {
-                                insert(length, formattedText);
-                                cursorPosition = length;
-                                term2ScrollTimer.restart();
-                            }
-
                             Component.onCompleted: resetOutput()
-                            Keys.onPressed: function (event) {
-                                mainWindow._sendTerminalKey(term2Root.term, event);
-                            }
-                            onActiveFocusChanged: {
-                                terminalCursorVisible = true;
-                                if (activeFocus && term2Root.term && term2Root.term.running)
-                                    term2Command.forceActiveFocus();
-                            }
-                            onContentHeightChanged: term2ScrollTimer.restart()
-                            onTextChanged: terminalCursorVisible = true
-
-                            property bool terminalCursorVisible: true
-
-                            Timer {
-                                id: term2CursorTimer
-
-                                interval: 500
-                                repeat: true
-                                running: term2Root.term && term2Root.term.running && term2Output.activeFocus
-
-                                onTriggered: term2Output.terminalCursorVisible = !term2Output.terminalCursorVisible
-                            }
-
-                            Rectangle {
-                                parent: term2Output.contentItem
-
-                                readonly property rect _cursorRectangle: term2Output.positionToRectangle(term2Output.length)
-
-                                color: "#d4d4d4"
-                                height: Math.max(2, _cursorRectangle.height)
-                                visible: term2Root.term && term2Root.term.running && term2Output.activeFocus && term2Output.terminalCursorVisible
-                                width: 2
-                                x: _cursorRectangle.x
-                                y: _cursorRectangle.y
-                                z: 1
-                            }
-                        }
-
-                        TextField {
-                            id: term2Command
-
-                            parent: term2Output.contentItem
-
-                            readonly property int _inputPosition: term2Root.directInputMode && term2Root.term
-                                ? Math.max(0, term2Output.length - term2Root.term.cursorOffset)
-                                : term2Output.length
-                            readonly property rect _inputRectangle: term2Output.positionToRectangle(_inputPosition)
-
-                            background: null
-                            bottomPadding: 0
-                            color: "#d4d4d4"
-                            font.family: "Consolas, 'Courier New', monospace"
-                            font.pixelSize: ScreenTools.defaultFontPixelHeight * 0.65
-                            height: Math.max(_inputRectangle.height, contentHeight)
-                            inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
-                            leftPadding: 0
-                            rightPadding: 0
-                            selectByMouse: true
-                            topPadding: 0
-                            visible: term2Root.term && term2Root.term.running
-                            width: Math.max(ScreenTools.defaultFontPixelWidth, term2Output.width - x)
-                            x: _inputRectangle.x
-                            y: _inputRectangle.y
-                            z: 2
-
                             Keys.priority: Keys.BeforeItem
                             Keys.onPressed: function (event) {
-                                if (term2Root.directInputMode) {
-                                    mainWindow._sendTerminalKey(term2Root.term, event);
-                                    text = "";
-
-                                    if ((event.key === Qt.Key_Return) || (event.key === Qt.Key_Enter)
-                                            || ((event.modifiers & Qt.ControlModifier) && (event.key === Qt.Key_C))) {
-                                        term2Root.directInputMode = false;
-                                        term2Root.pendingCommandPrefix = "";
-                                    }
-
-                                    event.accepted = true;
-                                    return;
-                                }
-
-                                if ((event.modifiers & Qt.ControlModifier) && (event.key === Qt.Key_C)) {
-                                    term2Root.term.sendInput("\u0003");
-                                    text = "";
-                                    term2Root.pendingCommandPrefix = "";
-                                    term2Root.historyIndex = term2Root.commandHistory.length;
-                                    event.accepted = true;
-                                } else if (event.key === Qt.Key_Tab) {
-                                    // The shell cannot complete input that is still only in this TextField.
-                                    term2Root.pendingCommandPrefix += text;
-                                    term2Root.term.sendInput(text + "\t");
-                                    text = "";
-                                    term2Root.directInputMode = true;
-                                    term2Root.historyIndex = term2Root.commandHistory.length;
-                                    event.accepted = true;
-                                } else if (event.key === Qt.Key_Up) {
-                                    if (term2Root.pendingCommandPrefix.length > 0) {
-                                        term2Root.term.sendInput("\u0003");
-                                        term2Root.pendingCommandPrefix = "";
-                                    }
-                                    if (term2Root.commandHistory.length > 0) {
-                                        term2Root.historyIndex = Math.max(0, term2Root.historyIndex - 1);
-                                        text = term2Root.commandHistory[term2Root.historyIndex];
-                                        cursorPosition = length;
-                                    }
-                                    event.accepted = true;
-                                } else if (event.key === Qt.Key_Down) {
-                                    if (term2Root.pendingCommandPrefix.length > 0) {
-                                        term2Root.term.sendInput("\u0003");
-                                        term2Root.pendingCommandPrefix = "";
-                                    }
-                                    term2Root.historyIndex = Math.min(term2Root.commandHistory.length, term2Root.historyIndex + 1);
-                                    text = term2Root.historyIndex < term2Root.commandHistory.length
-                                        ? term2Root.commandHistory[term2Root.historyIndex] : "";
-                                    cursorPosition = length;
-                                    event.accepted = true;
-                                }
+                                mainWindow._sendTerminalKey(term2Root.term, event);
+                                event.accepted = true;
                             }
-
-                            onAccepted: {
-                                const bufferedText = text;
-                                const command = term2Root.pendingCommandPrefix + bufferedText;
-                                if (command.trim().length === 0) {
-                                    return;
-                                }
-
-                                const history = term2Root.commandHistory;
-                                if ((history.length === 0) || (history[history.length - 1] !== command)) {
-                                    history.push(command);
-                                }
-                                term2Root.historyIndex = history.length;
-                                term2Root.term.sendInput(bufferedText + "\r");
-                                term2Root.pendingCommandPrefix = "";
-                                text = "";
-                            }
-
-                            onActiveFocusChanged: {
-                                if (activeFocus)
-                                    term2Root.historyIndex = term2Root.commandHistory.length;
-                            }
+                            onContentHeightChanged: term2ScrollTimer.restart()
                         }
                     }
                 }
@@ -1172,20 +880,13 @@ ApplicationWindow {
                 }
 
                 Connections {
-                    function onOutputAppended(formattedText) {
-                        term2Output.appendOutput(formattedText);
-                    }
-
                     function onOutputReset() {
                         term2Output.resetOutput();
                     }
 
                     function onRunningChanged() {
                         if (term2Root.term && term2Root.term.running) {
-                            term2Command.forceActiveFocus();
-                        } else {
-                            term2Root.directInputMode = false;
-                            term2Root.pendingCommandPrefix = "";
+                            term2Output.forceActiveFocus();
                         }
                     }
 
