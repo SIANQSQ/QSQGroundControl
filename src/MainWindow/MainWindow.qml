@@ -20,9 +20,31 @@ ApplicationWindow {
     property int _closeChecksToSkip: 0
     property bool _forceClose: false
     property bool _terminalPanelExpanded: true
-    property real _terminalPanelWidth: Math.min(width * 0.24, 400)
-    readonly property real _terminalPanelMinimumWidth: 240
+    property real _terminalPanelWidth: Math.min(width * 0.28, 480)
+    readonly property real _terminalPanelMinimumWidth: 420
     readonly property real _terminalPanelMaximumWidth: Math.max(_terminalPanelMinimumWidth, width * 0.6)
+    property var _terminalQuickCommandSettings: QGroundControl.settingsManager.embeddedTerminalSettings
+    readonly property var _terminal2QuickCommandSlots: [
+        { number: 1, nameFact: _terminalQuickCommandSettings.terminal2QuickCommandLabel1, commandFact: _terminalQuickCommandSettings.terminal2QuickCommand },
+        { number: 2, nameFact: _terminalQuickCommandSettings.terminal2QuickCommandLabel2, commandFact: _terminalQuickCommandSettings.terminal2QuickCommand2 },
+        { number: 3, nameFact: _terminalQuickCommandSettings.terminal2QuickCommandLabel3, commandFact: _terminalQuickCommandSettings.terminal2QuickCommand3 },
+        { number: 4, nameFact: _terminalQuickCommandSettings.terminal2QuickCommandLabel4, commandFact: _terminalQuickCommandSettings.terminal2QuickCommand4 },
+        { number: 5, nameFact: _terminalQuickCommandSettings.terminal2QuickCommandLabel5, commandFact: _terminalQuickCommandSettings.terminal2QuickCommand5 },
+        { number: 6, nameFact: _terminalQuickCommandSettings.terminal2QuickCommandLabel6, commandFact: _terminalQuickCommandSettings.terminal2QuickCommand6 }
+    ]
+
+    function _quickCommandDisplayName(slot) {
+        const configuredName = slot.nameFact.rawValue.toString().trim();
+        return configuredName === "" ? qsTr("命令 %1").arg(slot.number) : configuredName;
+    }
+
+    function _runTerminal2QuickCommand(slot) {
+        const command = slot.commandFact.rawValue.toString().trim();
+        const terminal = EmbeddedTerminalManager.terminal2;
+        if (terminal && terminal.running && command !== "") {
+            terminal.sendCommand(command);
+        }
+    }
 
     function _sendTerminalKey(terminal, event) {
         if (!terminal || !terminal.running) {
@@ -386,7 +408,7 @@ ApplicationWindow {
 
     // The special casing for android prevents white bars from showing up on the edges of the screen with newer android versions
     flags: Qt.Window | (ScreenTools.isAndroid ? Qt.ExpandedClientAreaHint | Qt.NoTitleBarBackgroundHint : 0)
-    title: "QSQ GroundControl V2.3"
+    title: "QSQ GroundControl V2.4"
     visible: true
 
     background: Rectangle {
@@ -568,6 +590,69 @@ ApplicationWindow {
                     LabelledFactTextField {
                         Layout.fillWidth: true
                         fact: sshSettingsDialog._quickCommandFact
+                        visible: sshSettingsDialog.terminalNumber === 1
+                    }
+                }
+            }
+        }
+    }
+
+    QGCPopupDialogFactory {
+        id: quickCommandsDialogFactory
+
+        dialogComponent: Component {
+            QGCPopupDialog {
+                id: quickCommandsDialog
+
+                buttons: Dialog.Close
+                title: qsTr("下方终端快捷命令")
+
+                ColumnLayout {
+                    spacing: ScreenTools.defaultFontPixelHeight * 0.35
+                    width: ScreenTools.defaultFontPixelWidth * 56
+
+                    RowLayout {
+                        Layout.fillWidth: true
+
+                        QGCLabel {
+                            Layout.preferredWidth: ScreenTools.defaultFontPixelWidth * 3
+                            text: qsTr("序号")
+                        }
+
+                        QGCLabel {
+                            Layout.preferredWidth: ScreenTools.defaultFontPixelWidth * 16
+                            text: qsTr("名称")
+                        }
+
+                        QGCLabel {
+                            Layout.fillWidth: true
+                            text: qsTr("指令")
+                        }
+                    }
+
+                    Repeater {
+                        model: mainWindow._terminal2QuickCommandSlots
+
+                        delegate: RowLayout {
+                            Layout.fillWidth: true
+
+                            QGCLabel {
+                                Layout.preferredWidth: ScreenTools.defaultFontPixelWidth * 3
+                                text: modelData.number.toString()
+                            }
+
+                            FactTextField {
+                                Layout.preferredWidth: ScreenTools.defaultFontPixelWidth * 16
+                                fact: modelData.nameFact
+                                showUnits: false
+                            }
+
+                            FactTextField {
+                                Layout.fillWidth: true
+                                fact: modelData.commandFact
+                                showUnits: false
+                            }
+                        }
                     }
                 }
             }
@@ -587,12 +672,17 @@ ApplicationWindow {
         width: Math.min(Math.max(_terminalPanelWidth, _terminalPanelMinimumWidth), _terminalPanelMaximumWidth)
         z: QGroundControl.zOrderWidgets + 1
 
-        ColumnLayout {
+        RowLayout {
             anchors.fill: parent
             anchors.margins: 6
             spacing: 6
 
-            // ── Terminal 1 ────────────────────────
+            ColumnLayout {
+                Layout.fillHeight: true
+                Layout.fillWidth: true
+                spacing: 6
+
+                // ── Terminal 1 ────────────────────────
             Rectangle {
                 id: term1Root
 
@@ -744,11 +834,10 @@ ApplicationWindow {
                 }
             }
 
-            // ── Terminal 2 ────────────────────────
+                // ── Terminal 2 ────────────────────────
             Rectangle {
                 id: term2Root
 
-                property var quickCommandFact: QGroundControl.settingsManager.embeddedTerminalSettings.terminal2QuickCommand
                 property var term: EmbeddedTerminalManager.terminal2
 
                 Layout.fillWidth: true
@@ -811,13 +900,6 @@ ApplicationWindow {
                                 onClicked: sshSettingsDialogFactory.open({
                                     terminalNumber: 2
                                 })
-                            }
-
-                            QGCButton {
-                                enabled: term2Root.term && term2Root.term.running && term2Root.quickCommandFact.rawValue.toString().trim() !== ""
-                                text: qsTr("Run")
-
-                                onClicked: term2Root.term.sendCommand(term2Root.quickCommandFact.rawValue.toString())
                             }
                         }
                     }
@@ -891,6 +973,59 @@ ApplicationWindow {
                     }
 
                     target: term2Root.term
+                }
+            }
+            }
+
+            Rectangle {
+                id: quickCommandRail
+
+                Layout.fillHeight: true
+                Layout.minimumWidth: ScreenTools.defaultFontPixelWidth * 11
+                Layout.preferredWidth: ScreenTools.defaultFontPixelWidth * 12
+                border.color: "#3a4658"
+                border.width: 1
+                color: "#171b22"
+
+                ColumnLayout {
+                    anchors.fill: parent
+                    anchors.margins: 5
+                    spacing: 5
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Layout.leftMargin: -5
+                        Layout.rightMargin: -5
+
+                        // QGCLabel {
+                        //     Layout.fillWidth: true
+                        //     color: "#e6edf3"
+                        //     font.bold: true
+                        //     text: qsTr("快捷命令")
+                        // }
+
+                        QGCButton {
+                            Layout.fillWidth: true
+                            text: qsTr("配置")
+
+                            onClicked: quickCommandsDialogFactory.open({})
+                        }
+                    }
+
+                    Repeater {
+                        model: mainWindow._terminal2QuickCommandSlots
+
+                        delegate: QGCButton {
+                            Layout.fillHeight: true
+                            Layout.fillWidth: true
+                            Layout.minimumHeight: ScreenTools.defaultFontPixelHeight * 2
+                            enabled: term2Root.term && term2Root.term.running
+                                && modelData.commandFact.rawValue.toString().trim() !== ""
+                            text: mainWindow._quickCommandDisplayName(modelData)
+
+                            onClicked: mainWindow._runTerminal2QuickCommand(modelData)
+                        }
+                    }
                 }
             }
         }

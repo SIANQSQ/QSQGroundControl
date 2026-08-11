@@ -74,7 +74,73 @@
         },
         {
             "name": "terminal2QuickCommand",
-            "shortDesc": "Quick command",
+            "shortDesc": "Quick command 1",
+            "type": "string",
+            "default": ""
+        },
+        {
+            "name": "terminal2QuickCommandLabel1",
+            "shortDesc": "Quick command 1 name",
+            "type": "string",
+            "default": ""
+        },
+        {
+            "name": "terminal2QuickCommandLabel2",
+            "shortDesc": "Quick command 2 name",
+            "type": "string",
+            "default": ""
+        },
+        {
+            "name": "terminal2QuickCommand2",
+            "shortDesc": "Quick command 2",
+            "type": "string",
+            "default": ""
+        },
+        {
+            "name": "terminal2QuickCommandLabel3",
+            "shortDesc": "Quick command 3 name",
+            "type": "string",
+            "default": ""
+        },
+        {
+            "name": "terminal2QuickCommand3",
+            "shortDesc": "Quick command 3",
+            "type": "string",
+            "default": ""
+        },
+        {
+            "name": "terminal2QuickCommandLabel4",
+            "shortDesc": "Quick command 4 name",
+            "type": "string",
+            "default": ""
+        },
+        {
+            "name": "terminal2QuickCommand4",
+            "shortDesc": "Quick command 4",
+            "type": "string",
+            "default": ""
+        },
+        {
+            "name": "terminal2QuickCommandLabel5",
+            "shortDesc": "Quick command 5 name",
+            "type": "string",
+            "default": ""
+        },
+        {
+            "name": "terminal2QuickCommand5",
+            "shortDesc": "Quick command 5",
+            "type": "string",
+            "default": ""
+        },
+        {
+            "name": "terminal2QuickCommandLabel6",
+            "shortDesc": "Quick command 6 name",
+            "type": "string",
+            "default": ""
+        },
+        {
+            "name": "terminal2QuickCommand6",
+            "shortDesc": "Quick command 6",
             "type": "string",
             "default": ""
         }
