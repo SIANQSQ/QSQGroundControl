@@ -24,15 +24,77 @@ and mission planning for any *MAVLink-enabled* drone, including *PX4* and *ArduP
 - [Code of Conduct](.github/CODE_OF_CONDUCT.md)
 - [License](https://github.com/mavlink/qgroundcontrol/blob/master/.github/COPYING.md)
 
-## Contributing
+## Changelog
 
-QGC is open source and welcomes contributions. See [AGENTS.md](AGENTS.md) for build/test/lint
-commands and coding conventions, and [.github/CONTRIBUTING.md](.github/CONTRIBUTING.md) for
-architecture patterns and the contribution workflow.
+### V1.0
 
-QGC's interface is translated by the community — help translate it into your language on
-[Crowdin](https://crowdin.com/project/qgroundcontrol).
+- Changed the map tile loading mode to use offline mode by default, improving firmware loading speed.
+- Set the map download priority to Low.
 
-## Star history
+### V1.1
 
-[![Star History Chart](https://api.star-history.com/svg?repos=mavlink/qgroundcontrol&type=Date)](https://star-history.com/#mavlink/qgroundcontrol&Date)
+- Added a flight controller restart button to the home page.
+
+### V1.2
+
+- Improved the visual design.
+
+### V1.3
+
+- Added RTK solution data to the home page.
+- Added battery level data to the home page.
+- Added a startup sound.
+- Added a sound indicating a successful RTK solution.
+- Added a sound for the Ready state.
+
+### V1.4
+
+- Improved audio and other non-visual cues to make status indications clearer.
+
+### V1.4.1
+
+- Fixed the RTK lock notification sound.
+
+### V1.5
+
+- Added an NTRIP configuration panel to the home page.
+- Redesigned the home page data panel for a cleaner appearance.
+
+### V2.0
+
+- Integrated all QSQDC features into the main QSQGC page.
+- Updated the UI layout.
+
+### V2.1
+
+- Added two embedded terminals to the right side of the home page for connecting to onboard computers over SSH and running commands.
+- Added an SSH button beside each terminal for configuring connection details and shortcut commands, enabling quick access to onboard computers.
+- Added a video streaming window to the home page for remote camera monitoring.
+- Fixed telemetry data overflowing its display panel.
+
+### V2.2
+
+- Added colored terminal output to make warnings and errors easier to identify.
+- Made the terminal resizable.
+- Removed the separate terminal input field to provide a more authentic terminal experience.
+- Added support for Tab and arrow keys in the terminal.
+- Added a preflight checklist.
+
+### V2.3
+
+- Fixed terminal bugs.
+- Fixed the flight controller readiness condition in the preflight checklist.
+
+### V2.4
+
+- Added six configurable shortcut command buttons to the node terminal for quickly selecting different strategies.
+
+> **Note:** V2.1 and later use an updated application directory structure. If an earlier version was installed before V2.1, uninstall it before installing the new version.
+>
+> V2.1 includes embedded terminals. The application must be run as an administrator for these terminals to work.
+
+**The installation packages have also been updated on the resource site.**
+
+## Download
+
+[Download Now](http://storage.qsq.cool:5666/%E5%85%B1%E4%BA%AB%E7%A9%BA%E9%97%B4/%E8%88%AA%E6%A8%A1%E7%A4%BE/QSQ%20GroundControl)
