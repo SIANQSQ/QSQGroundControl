@@ -2,6 +2,11 @@
 and mission planning for any *MAVLink-enabled* drone, including *PX4* and *ArduPilot* platforms.
 
 **QSQCroundControl** (QSQGC) is a Ground Control Station Based on QGroundControl.It has many convenient features that make it suitable for competition.
+
+## Release Pages
+
+- https://qsqgc.qsq.cool
+
 ## Features
 
 - **Mission planning** — plan, edit, and fly autonomous waypoint, survey, and structure-scan missions.
@@ -12,17 +17,6 @@ and mission planning for any *MAVLink-enabled* drone, including *PX4* and *ArduP
 - **Multi-vehicle** — connect to and monitor multiple vehicles simultaneously.
 - **MAVLink tooling** — built-in MAVLink Inspector, console, and log download/analysis.
 - **Cross-platform** — Windows, macOS, Linux, Android, and iOS from a single codebase.
-
-## Links
-
-- [Official Website](http://qgroundcontrol.com)
-- [User Manual](https://docs.qgroundcontrol.com/en/)
-- [Developer Guide](https://dev.qgroundcontrol.com/en/) / [Build Instructions](https://dev.qgroundcontrol.com/en/getting_started/)
-- [Discussion & Support](https://docs.qgroundcontrol.com/en/Support/Support.html)
-- [Dronecode Discord](https://discord.com/channels/1022170275984457759/1022185820683255908)
-- [Security Policy](.github/SECURITY.md)
-- [Code of Conduct](.github/CODE_OF_CONDUCT.md)
-- [License](https://github.com/mavlink/qgroundcontrol/blob/master/.github/COPYING.md)
 
 ## Changelog
 
